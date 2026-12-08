@@ -1,31 +1,9 @@
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Large archive files (> 100 MB) and deployment zips
-archive.zip
-*.zip
 *.h5
-
-# Virtual environments
-venv/
-env/
-ENV/
-
-# Temporary uploads and outputs
+*.pth
 static/uploads/*
 !static/uploads/.gitkeep
 static/results/*
 !static/results/.gitkeep
-
-# Operating System files
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-.DS_Store
-
-# IDE / Editor folders
-.vscode/
-.idea/
-*.swp
+!static/results/test_seg_overlay.jpg

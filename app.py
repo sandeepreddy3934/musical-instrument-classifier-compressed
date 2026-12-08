@@ -6,10 +6,50 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
 
 import config
-from training.dataset_loader import scan_dataset
-from training.train import training_manager
-from training.evaluate import evaluate_model
 from inference.predictor import predictor
+
+try:
+    from training.dataset_loader import scan_dataset
+    from training.train import training_manager
+    from training.evaluate import evaluate_model
+    HAS_TRAINING = True
+except ImportError:
+    scan_dataset = None
+    training_manager = None
+    evaluate_model = None
+    HAS_TRAINING = False
+
+def _read_json_if_exists(path, default=None):
+    if os.path.exists(path):
+        with open(path, "r") as f:
+            return json.load(f)
+    return default
+
+def _get_fallback_training_status():
+    history = _read_json_if_exists(config.HISTORY_PATH, {
+        "epochs": [], "train_loss": [], "val_loss": [], "train_acc": [], "val_acc": []
+    })
+    epochs = history.get("epochs", [])
+    val_accs = history.get("val_acc", [])
+    train_accs = history.get("train_acc", [])
+    val_losses = history.get("val_loss", [])
+    train_losses = history.get("train_loss", [])
+    return {
+        "is_training": False,
+        "current_epoch": epochs[-1] if epochs else 0,
+        "total_epochs": epochs[-1] if epochs else 0,
+        "current_batch": 0,
+        "total_batches": 0,
+        "progress_percent": 100.0 if epochs else 0.0,
+        "current_loss": train_losses[-1] if train_losses else 0.0,
+        "train_acc": train_accs[-1] if train_accs else 0.0,
+        "val_loss": val_losses[-1] if val_losses else 0.0,
+        "val_acc": val_accs[-1] if val_accs else 0.0,
+        "best_val_acc": max(val_accs) if val_accs else 0.0,
+        "status_message": "Trained model ready (ONNX inference mode). Live retraining requires a local PyTorch environment.",
+        "device": str(config.DEVICE),
+        "history": history
+    }
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "musical-instrument-classification-secret-key-2026"
@@ -21,7 +61,7 @@ _DATASET_CACHE = None
 def get_cached_dataset_summary(force_refresh=False):
     global _DATASET_CACHE
     if _DATASET_CACHE is None or force_refresh:
-        scanned = scan_dataset(config.DATASET_DIR)
+        scanned = scan_dataset(config.DATASET_DIR) if scan_dataset else {"valid": False}
         if scanned.get("valid"):
             _DATASET_CACHE = scanned
         elif os.path.exists(config.DATASET_SUMMARY_PATH):
@@ -68,7 +108,7 @@ def api_status():
     """Returns system status including model loading, device, and active training status."""
     is_ready = predictor.is_ready()
     num_classes = len(predictor.classes) if is_ready else 0
-    t_status = training_manager.get_status()
+    t_status = training_manager.get_status() if training_manager else _get_fallback_training_status()
 
     return jsonify({
         "status": "online",
@@ -112,6 +152,12 @@ def api_classes():
 @app.route("/api/train/start", methods=["POST"])
 def api_train_start():
     """Starts asynchronous background training."""
+    if not HAS_TRAINING or training_manager is None:
+        return jsonify({
+            "success": False,
+            "message": "Live training is unavailable in lightweight serverless deployment. Run locally with PyTorch to train."
+        }), 400
+
     data = request.get_json() or {}
     epochs = int(data.get("epochs", config.DEFAULT_EPOCHS))
     lr = float(data.get("lr", config.DEFAULT_LR))
@@ -126,12 +172,16 @@ def api_train_start():
 @app.route("/api/train/stop", methods=["POST"])
 def api_train_stop():
     """Requests graceful stop of training loop."""
+    if not HAS_TRAINING or training_manager is None:
+        return jsonify({"success": False, "message": "No active training process in serverless mode."})
     success, message = training_manager.stop_training()
     return jsonify({"success": success, "message": message})
 
 @app.route("/api/train/status", methods=["GET"])
 def api_train_status():
     """Returns real-time telemetry metrics of training."""
+    if not HAS_TRAINING or training_manager is None:
+        return jsonify(_get_fallback_training_status())
     status = training_manager.get_status()
     # If training just finished and model not loaded in predictor, reload it
     if not status["is_training"] and not predictor.is_ready():
@@ -183,7 +233,7 @@ def api_evaluation():
     """Returns evaluation metrics, confusion matrix, and per-class reports."""
     if not os.path.exists(config.EVALUATION_PATH):
         # If model exists but evaluation hasn't been run, run it now
-        if os.path.exists(config.BEST_MODEL_PATH) and os.path.exists(config.LABELS_PATH):
+        if HAS_TRAINING and evaluate_model and os.path.exists(config.BEST_MODEL_PATH) and os.path.exists(config.LABELS_PATH):
             try:
                 results = evaluate_model()
                 return jsonify(results)
@@ -205,6 +255,11 @@ def api_evaluation():
 @app.route("/api/evaluation/run", methods=["POST"])
 def api_evaluation_run():
     """Manually re-runs evaluation on test dataset."""
+    if not HAS_TRAINING or evaluate_model is None:
+        return jsonify({
+            "success": False,
+            "error": "Re-evaluation requires the full dataset and PyTorch locally. Showing precomputed test results."
+        }), 400
     try:
         results = evaluate_model()
         predictor.reload()
