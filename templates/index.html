@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Musical Instrument Classification Framework{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+{% block page_subtitle %}Automated Musical Instrument Classification Using Deep Learning & Visual Feature Analysis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-banner">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-purple mb-2 px-3 py-2">Deep Learning & Computer Vision</span>
+            <h1>An Intelligent Musical Instrument Classification Framework</h1>
+            <p>
+                An end-to-end computer vision platform integrating adaptive image enhancement (CLAHE, bilateral denoising),
+                instrument contour & region segmentation, multi-domain visual feature extraction (Shape, GLCM texture, Canny/Sobel edges, HOG),
+                and transfer-learned MobileNetV2 deep neural networks for accurate multi-class classification.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('recognition_page') }}" class="btn btn-primary px-4 py-2">
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Recognize Instrument
+                </a>
+                <a href="{{ url_for('training_page') }}" class="btn btn-outline-light px-4 py-2">
+                    <i class="fa-solid fa-brain me-2"></i>Live Model Training
+                </a>
+                <a href="{{ url_for('dataset_page') }}" class="btn btn-outline-light px-4 py-2">
+                    <i class="fa-solid fa-database me-2"></i>Explore Dataset
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <div style="font-size: 6rem; color: rgba(255,255,255,0.85); text-shadow: 0 10px 30px rgba(99,102,241,0.5);">
+                <i class="fa-solid fa-guitar"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stat KPI Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-images"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="statTotalImages">5,093</h3>
+                <p>Dataset Images</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon violet">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="statTotalClasses">30</h3>
+                <p>Instrument Classes</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="statTestAcc">--</h3>
+                <p>Test Accuracy</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="statModelStatus">Ready</h3>
+                <p>Architecture: MobileNetV2</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Core Modules Overview & Quick Pipeline -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-diagram-project text-primary"></i> Framework Architecture & Workflow</h5>
+                <span class="badge bg-light text-dark border">5 Integrated Modules</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 h-100 bg-light">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-primary me-2">Module 1</span>
+                                <h6 class="mb-0 fw-bold">Dataset Collection & Preparation</h6>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Dynamic class folder discovery, automated integrity validation, and leakage-free train/validation/test dataset partitioning for 30 instrument categories.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 h-100 bg-light">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-secondary me-2">Module 2</span>
+                                <h6 class="mb-0 fw-bold">Image Enhancement & Segmentation</h6>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Bilateral edge-preserving denoising, LAB-space CLAHE contrast enhancement, Otsu thresholding, morphological closing, and contour/convex hull bounding.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 h-100 bg-light">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-info text-dark me-2">Module 3</span>
+                                <h6 class="mb-0 fw-bold">Visual Feature Extraction</h6>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Mathematical extraction of geometric shape descriptors, GLCM texture metrics (contrast, homogeneity, energy), Canny/Sobel edges, and HOG orientation vectors.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 h-100 bg-light">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-success me-2">Module 4</span>
+                                <h6 class="mb-0 fw-bold">Deep Learning Classification</h6>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                MobileNetV2 transfer learning with inverted residual blocks, adaptive classifier projection, dropout regularization, and background asynchronous training.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 border rounded-3 bg-light">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-dark me-2">Module 5</span>
+                                <h6 class="mb-0 fw-bold">Interactive Recognition & Rigorous Evaluation</h6>
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Drag-and-drop inference with top-3 softmax predictions, out-of-distribution ambiguity alerts, confusion matrix heatmaps, and per-class precision/recall/F1-score analysis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & Status -->
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-bolt text-warning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="p-3 rounded-3 border bg-light text-center">
+                    <i class="fa-solid fa-cloud-arrow-up fs-2 text-primary mb-2"></i>
+                    <h6>Test An Instrument Image</h6>
+                    <p class="small text-muted mb-3">Upload any instrument photo or test sample to classify it immediately.</p>
+                    <a href="{{ url_for('recognition_page') }}" class="btn btn-primary w-100">
+                        <i class="fa-solid fa-play me-1"></i> Open Recognition
+                    </a>
+                </div>
+
+                <div class="p-3 rounded-3 border bg-light text-center">
+                    <i class="fa-solid fa-sliders fs-2 text-secondary mb-2"></i>
+                    <h6>Retrain or Fine-Tune Model</h6>
+                    <p class="small text-muted mb-3">Configure epochs, learning rate, and monitor live loss/accuracy curves.</p>
+                    <a href="{{ url_for('training_page') }}" class="btn btn-outline-primary w-100">
+                        <i class="fa-solid fa-brain me-1"></i> Open Training Studio
+                    </a>
+                </div>
+
+                <div class="p-3 rounded-3 border bg-light text-center mt-auto">
+                    <i class="fa-solid fa-file-waveform fs-2 text-info mb-2"></i>
+                    <h6>View Evaluation Report</h6>
+                    <p class="small text-muted mb-3">Explore test confusion matrix, precision, recall, and F1-scores.</p>
+                    <a href="{{ url_for('evaluation_page') }}" class="btn btn-outline-secondary w-100">
+                        <i class="fa-solid fa-chart-column me-1"></i> Evaluation Metrics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Class List Carousel / Summary -->
+<div class="card-custom">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-music text-primary"></i> Supported 30 Musical Instrument Classes</h5>
+        <a href="{{ url_for('dataset_page') }}" class="btn btn-sm btn-link text-decoration-none">View All Details &rarr;</a>
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2" id="classListContainer">
+            <span class="placeholder col-12 py-3 rounded"></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const [dashRes, evalRes] = await Promise.all([
+            fetch('/api/dataset'),
+            fetch('/api/evaluation')
+        ]);
+
+        if (dashRes.ok) {
+            const data = await dashRes.json();
+            if (data.valid) {
+                document.getElementById('statTotalImages').textContent = data.total_images.toLocaleString();
+                document.getElementById('statTotalClasses').textContent = data.num_classes;
+
+                const container = document.getElementById('classListContainer');
+                container.innerHTML = '';
+                data.classes.forEach(cls => {
+                    const count = data.class_counts[cls]?.total || 0;
+                    const badge = document.createElement('span');
+                    badge.className = 'sample-chip';
+                    badge.innerHTML = `<i class="fa-solid fa-music text-purple"></i> <strong>${cls}</strong> <span class="badge bg-light text-dark border ms-1">${count}</span>`;
+                    container.appendChild(badge);
+                });
+            }
+        }
+
+        if (evalRes.ok) {
+            const evalData = await evalRes.json();
+            if (evalData.overall && evalData.overall.test_accuracy) {
+                document.getElementById('statTestAcc').textContent = `${evalData.overall.test_accuracy}%`;
+            }
+        }
+    } catch (e) {
+        console.error('Dashboard load error:', e);
+    }
+});
+</script>
+{% endblock %}

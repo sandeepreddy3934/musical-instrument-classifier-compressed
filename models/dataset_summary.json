@@ -1,0 +1,290 @@
+{
+  "valid": true,
+  "dataset_dir": "archive",
+  "structure_type": "split",
+  "num_classes": 30,
+  "classes": [
+    "Didgeridoo",
+    "Tambourine",
+    "Xylophone",
+    "acordian",
+    "alphorn",
+    "bagpipes",
+    "banjo",
+    "bongo drum",
+    "casaba",
+    "castanets",
+    "clarinet",
+    "clavichord",
+    "concertina",
+    "drums",
+    "dulcimer",
+    "flute",
+    "guiro",
+    "guitar",
+    "harmonica",
+    "harp",
+    "marakas",
+    "ocarina",
+    "piano",
+    "saxaphone",
+    "sitar",
+    "steel drum",
+    "trombone",
+    "trumpet",
+    "tuba",
+    "violin"
+  ],
+  "class_to_idx": {
+    "Didgeridoo": 0,
+    "Tambourine": 1,
+    "Xylophone": 2,
+    "acordian": 3,
+    "alphorn": 4,
+    "bagpipes": 5,
+    "banjo": 6,
+    "bongo drum": 7,
+    "casaba": 8,
+    "castanets": 9,
+    "clarinet": 10,
+    "clavichord": 11,
+    "concertina": 12,
+    "drums": 13,
+    "dulcimer": 14,
+    "flute": 15,
+    "guiro": 16,
+    "guitar": 17,
+    "harmonica": 18,
+    "harp": 19,
+    "marakas": 20,
+    "ocarina": 21,
+    "piano": 22,
+    "saxaphone": 23,
+    "sitar": 24,
+    "steel drum": 25,
+    "trombone": 26,
+    "trumpet": 27,
+    "tuba": 28,
+    "violin": 29
+  },
+  "idx_to_class": {
+    "0": "Didgeridoo",
+    "1": "Tambourine",
+    "2": "Xylophone",
+    "3": "acordian",
+    "4": "alphorn",
+    "5": "bagpipes",
+    "6": "banjo",
+    "7": "bongo drum",
+    "8": "casaba",
+    "9": "castanets",
+    "10": "clarinet",
+    "11": "clavichord",
+    "12": "concertina",
+    "13": "drums",
+    "14": "dulcimer",
+    "15": "flute",
+    "16": "guiro",
+    "17": "guitar",
+    "18": "harmonica",
+    "19": "harp",
+    "20": "marakas",
+    "21": "ocarina",
+    "22": "piano",
+    "23": "saxaphone",
+    "24": "sitar",
+    "25": "steel drum",
+    "26": "trombone",
+    "27": "trumpet",
+    "28": "tuba",
+    "29": "violin"
+  },
+  "total_images": 5093,
+  "split_counts": {
+    "train": 4793,
+    "val": 150,
+    "test": 150
+  },
+  "class_counts": {
+    "Didgeridoo": {
+      "train": 145,
+      "val": 5,
+      "test": 5,
+      "total": 155
+    },
+    "Tambourine": {
+      "train": 275,
+      "val": 5,
+      "test": 5,
+      "total": 285
+    },
+    "Xylophone": {
+      "train": 205,
+      "val": 5,
+      "test": 5,
+      "total": 215
+    },
+    "acordian": {
+      "train": 209,
+      "val": 5,
+      "test": 5,
+      "total": 219
+    },
+    "alphorn": {
+      "train": 134,
+      "val": 5,
+      "test": 5,
+      "total": 144
+    },
+    "bagpipes": {
+      "train": 137,
+      "val": 5,
+      "test": 5,
+      "total": 147
+    },
+    "banjo": {
+      "train": 155,
+      "val": 5,
+      "test": 5,
+      "total": 165
+    },
+    "bongo drum": {
+      "train": 141,
+      "val": 5,
+      "test": 5,
+      "total": 151
+    },
+    "casaba": {
+      "train": 218,
+      "val": 5,
+      "test": 5,
+      "total": 228
+    },
+    "castanets": {
+      "train": 130,
+      "val": 5,
+      "test": 5,
+      "total": 140
+    },
+    "clarinet": {
+      "train": 133,
+      "val": 5,
+      "test": 5,
+      "total": 143
+    },
+    "clavichord": {
+      "train": 207,
+      "val": 5,
+      "test": 5,
+      "total": 217
+    },
+    "concertina": {
+      "train": 152,
+      "val": 5,
+      "test": 5,
+      "total": 162
+    },
+    "drums": {
+      "train": 184,
+      "val": 5,
+      "test": 5,
+      "total": 194
+    },
+    "dulcimer": {
+      "train": 126,
+      "val": 5,
+      "test": 5,
+      "total": 136
+    },
+    "flute": {
+      "train": 194,
+      "val": 5,
+      "test": 5,
+      "total": 204
+    },
+    "guiro": {
+      "train": 117,
+      "val": 5,
+      "test": 5,
+      "total": 127
+    },
+    "guitar": {
+      "train": 137,
+      "val": 5,
+      "test": 5,
+      "total": 147
+    },
+    "harmonica": {
+      "train": 142,
+      "val": 5,
+      "test": 5,
+      "total": 152
+    },
+    "harp": {
+      "train": 173,
+      "val": 5,
+      "test": 5,
+      "total": 183
+    },
+    "marakas": {
+      "train": 114,
+      "val": 5,
+      "test": 5,
+      "total": 124
+    },
+    "ocarina": {
+      "train": 127,
+      "val": 5,
+      "test": 5,
+      "total": 137
+    },
+    "piano": {
+      "train": 119,
+      "val": 5,
+      "test": 5,
+      "total": 129
+    },
+    "saxaphone": {
+      "train": 127,
+      "val": 5,
+      "test": 5,
+      "total": 137
+    },
+    "sitar": {
+      "train": 216,
+      "val": 5,
+      "test": 5,
+      "total": 226
+    },
+    "steel drum": {
+      "train": 128,
+      "val": 5,
+      "test": 5,
+      "total": 138
+    },
+    "trombone": {
+      "train": 163,
+      "val": 5,
+      "test": 5,
+      "total": 173
+    },
+    "trumpet": {
+      "train": 167,
+      "val": 5,
+      "test": 5,
+      "total": 177
+    },
+    "tuba": {
+      "train": 175,
+      "val": 5,
+      "test": 5,
+      "total": 185
+    },
+    "violin": {
+      "train": 143,
+      "val": 5,
+      "test": 5,
+      "total": 153
+    }
+  }
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Musical Instrument Classification Framework{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons & FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-guitar"></i>
+                </div>
+                <div class="brand-text">
+                    <h5>SoundVision AI</h5>
+                    <span>CV Instrument Classifier</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-category">Main Navigation</div>
+                <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'index' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('dataset_page') }}" class="nav-link {% if active_page == 'dataset' %}active{% endif %}">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Dataset Explorer</span>
+                    <span class="badge bg-purple ms-auto">30 Cls</span>
+                </a>
+                <a href="{{ url_for('training_page') }}" class="nav-link {% if active_page == 'training' %}active{% endif %}">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Model Training</span>
+                    <span class="badge bg-pulse ms-auto" id="navTrainingBadge" style="display:none;">Live</span>
+                </a>
+                <a href="{{ url_for('recognition_page') }}" class="nav-link {% if active_page == 'recognition' %}active{% endif %}">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Recognition & CV</span>
+                </a>
+                <a href="{{ url_for('evaluation_page') }}" class="nav-link {% if active_page == 'evaluation' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Performance Eval</span>
+                </a>
+
+                <div class="nav-category mt-4">Documentation</div>
+                <a href="{{ url_for('about_page') }}" class="nav-link {% if active_page == 'about' %}active{% endif %}">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>About Project</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status-card">
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="status-indicator-dot online" id="sysIndicator"></span>
+                        <span class="status-title" id="sysModelStatus">Model: Loading...</span>
+                    </div>
+                    <small class="text-muted d-block" id="sysDeviceStatus">Device: PyTorch CPU</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="app-main">
+            <!-- Top Navbar -->
+            <header class="app-header">
+                <button class="btn btn-icon d-lg-none" id="sidebarToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="page-title-header">
+                    <h4>{% block page_title %}Dashboard{% endblock %}</h4>
+                    <p class="text-muted mb-0">{% block page_subtitle %}Musical Instrument Computer Vision Framework{% endblock %}</p>
+                </div>
+                <div class="header-actions ms-auto d-flex align-items-center gap-2">
+                    <a href="{{ url_for('recognition_page') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fa-solid fa-upload me-1"></i> Quick Predict
+                    </a>
+                    <a href="{{ url_for('training_page') }}" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-play me-1"></i> Train Model
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page Body -->
+            <main class="app-content">
+                <div class="container-fluid px-4 py-4">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                <div class="container-fluid px-4 py-3 text-center text-muted">
+                    <small>An Intelligent Computer Vision Framework for Automated Musical Instrument Classification &copy; Final Year Project</small>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

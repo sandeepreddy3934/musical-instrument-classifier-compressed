@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Explorer | Musical Instrument Classification Framework{% endblock %}
+{% block page_title %}Dataset Explorer & Validation{% endblock %}
+{% block page_subtitle %}Automated Dataset Discovery, Class Analysis, and Image Distribution{% endblock %}
+
+{% block content %}
+<!-- Top Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-folder-tree"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="dsTypeBadge">Split (Train/Val/Test)</h3>
+                <p>Structure Type</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon violet">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="dsTotalClasses">30</h3>
+                <p>Instrument Classes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-images"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="dsTotalImages">5,093</h3>
+                <p>Verified Images</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="text-success">Verified</h3>
+                <p>Dataset Integrity</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dataset Path and Splits Summary Card -->
+<div class="card-custom mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-hard-drive text-primary"></i> Dataset Location & Partitioning</h5>
+        <span class="badge bg-success" id="leakageBadge"><i class="fa-solid fa-check me-1"></i>Zero Data Leakage</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold text-muted small">ACTIVE DATASET DIRECTORY</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="fa-regular fa-folder"></i></span>
+                    <input type="text" class="form-control" id="datasetPathInput" readonly>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-bold text-muted small">DATASET PARTITION COUNTS</label>
+                <div class="d-flex gap-2">
+                    <div class="flex-fill p-2 bg-light rounded text-center border">
+                        <small class="text-muted d-block">Training</small>
+                        <strong class="text-primary fs-5" id="cntTrain">4,793</strong>
+                    </div>
+                    <div class="flex-fill p-2 bg-light rounded text-center border">
+                        <small class="text-muted d-block">Validation</small>
+                        <strong class="text-secondary fs-5" id="cntVal">150</strong>
+                    </div>
+                    <div class="flex-fill p-2 bg-light rounded text-center border">
+                        <small class="text-muted d-block">Testing</small>
+                        <strong class="text-info fs-5" id="cntTest">150</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Class Distribution Chart -->
+<div class="card-custom mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-chart-column text-primary"></i> Class Distribution Across 30 Musical Instruments</h5>
+        <button class="btn btn-sm btn-outline-secondary" id="btnRefreshDist"><i class="fa-solid fa-rotate-right me-1"></i>Refresh</button>
+    </div>
+    <div class="card-body">
+        <div style="height: 380px;">
+            <canvas id="classDistChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Class Table & Sample Viewer -->
+<div class="card-custom">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-table-list text-primary"></i> Per-Class Breakdown & Sample Images</h5>
+        <input type="text" id="classSearchInput" class="form-control form-control-sm w-auto" placeholder="Filter class name...">
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="classTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Index</th>
+                        <th>Class Name</th>
+                        <th class="text-center">Training Samples</th>
+                        <th class="text-center">Validation</th>
+                        <th class="text-center">Test</th>
+                        <th class="text-center">Total Images</th>
+                        <th class="pe-4 text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="classTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center py-4">Loading dataset information...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dataset.js') }}"></script>
+{% endblock %}

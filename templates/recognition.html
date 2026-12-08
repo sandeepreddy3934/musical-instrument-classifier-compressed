@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Instrument Recognition | Musical Instrument Classification Framework{% endblock %}
+{% block page_title %}Instrument Recognition & Computer Vision Analysis{% endblock %}
+{% block page_subtitle %}Automated Image Classification, Region Segmentation, and Multi-Domain Feature Extraction{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Upload, Samples & Prediction Trigger -->
+    <div class="col-lg-5">
+        <!-- Upload Card -->
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-cloud-arrow-up text-primary"></i> Upload Instrument Image</h5>
+                <span class="badge bg-purple">Interactive</span>
+            </div>
+            <div class="card-body">
+                <!-- Dropzone -->
+                <div class="dropzone-box mb-3" id="dropzoneBox">
+                    <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                    <h6 class="fw-bold mb-1">Drag & Drop Musical Instrument Image</h6>
+                    <p class="small text-muted mb-3">Supports JPG, PNG, WEBP, BMP</p>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnBrowseFile">
+                        <i class="fa-solid fa-folder-open me-1"></i> Browse Files
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+                </div>
+
+                <!-- Test Samples Quick Select -->
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-muted mb-2">OR CHOOSE A VERIFIED TEST SAMPLE</label>
+                    <div class="d-flex flex-wrap gap-2" id="sampleChipsContainer">
+                        <span class="sample-chip" data-sample="1.jpg"><i class="fa-solid fa-music"></i> Sample 1</span>
+                        <span class="sample-chip" data-sample="2.jpg"><i class="fa-solid fa-music"></i> Sample 2</span>
+                        <span class="sample-chip" data-sample="3.jpg"><i class="fa-solid fa-music"></i> Sample 3</span>
+                        <span class="sample-chip" data-sample="4.jpg"><i class="fa-solid fa-music"></i> Sample 4</span>
+                        <span class="sample-chip" data-sample="5.jpg"><i class="fa-solid fa-music"></i> Sample 5</span>
+                        <span class="sample-chip" data-sample="6.jpg"><i class="fa-solid fa-music"></i> Sample 6</span>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button type="button" class="btn btn-primary w-100 py-2 fs-6" id="btnPredict" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Classify Instrument
+                </button>
+            </div>
+        </div>
+
+        <!-- Classification Results Card -->
+        <div class="card-custom" id="predictionResultCard" style="display:none;">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-trophy text-warning"></i> Classification Result</h5>
+                <span class="badge bg-success" id="predConfidenceBadge">100%</span>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <small class="text-muted d-block mb-1">PREDICTED MUSICAL INSTRUMENT</small>
+                    <div class="prediction-badge mb-2" id="predClassName">Guitar</div>
+                    <div>
+                        <span class="text-muted small">Confidence: </span>
+                        <strong class="text-primary font-monospace" id="predConfidence">99.8%</strong>
+                    </div>
+                </div>
+
+                <!-- Out of distribution warning -->
+                <div class="alert alert-warning py-2 px-3 small mb-3" id="uncertaintyAlert" style="display:none;">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                    <span id="uncertaintyNote">Low confidence prediction.</span>
+                </div>
+
+                <!-- Top 3 Probability Breakdown -->
+                <h6 class="fw-bold small text-muted mb-2">TOP PREDICTED CLASSES</h6>
+                <div id="topPredictionsContainer" class="d-flex flex-column gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Visual Preprocessing & Feature Extraction Panels -->
+    <div class="col-lg-7">
+        <!-- Visual Processing Pipeline Showcase (Side by Side tabs) -->
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-eye text-primary"></i> Preprocessing & Region Segmentation</h5>
+                <ul class="nav nav-pills card-header-pills" id="previewTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active py-1 px-3 small" id="tab-orig-btn" data-bs-toggle="tab" data-bs-target="#tab-orig">Original</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3 small" id="tab-enh-btn" data-bs-toggle="tab" data-bs-target="#tab-enh">Enhanced (CLAHE)</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3 small" id="tab-seg-btn" data-bs-toggle="tab" data-bs-target="#tab-seg">Segmented</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3 small" id="tab-overlay-btn" data-bs-toggle="tab" data-bs-target="#tab-overlay">Contour & Hull</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3 small" id="tab-edge-btn" data-bs-toggle="tab" data-bs-target="#tab-edge">Edges / HOG</button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="previewTabContent">
+                    <!-- Original -->
+                    <div class="tab-pane fade show active" id="tab-orig">
+                        <div class="row align-items-center">
+                            <div class="col-md-7 text-center">
+                                <div class="img-preview-card">
+                                    <img src="{{ url_for('static', filename='results/test_seg_overlay.jpg') }}" id="imgPreviewOrig" alt="Original Image">
+                                    <div class="caption">Input Musical Instrument Image</div>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <h6 class="fw-bold mb-2">Input Standardization</h6>
+                                <p class="small text-muted mb-2">
+                                    The raw image is checked for valid visual channels, decoded into RGB/BGR color spaces, and standardized for computer vision pipelines.
+                                </p>
+                                <div class="metric-pill">
+                                    <span class="key">Target Dimensions</span>
+                                    <span class="val">224 &times; 224 px</span>
+                                </div>
+                                <div class="metric-pill">
+                                    <span class="key">Color Channels</span>
+                                    <span class="val">3 (RGB / BGR)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced -->
+                    <div class="tab-pane fade" id="tab-enh">
+                        <div class="row align-items-center">
+                            <div class="col-md-7 text-center">
+                                <div class="img-preview-card">
+                                    <img src="" id="imgPreviewEnh" alt="Enhanced Image">
+                                    <div class="caption">Denoised &amp; LAB-CLAHE Enhanced</div>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <h6 class="fw-bold mb-2">Module 2: Image Enhancement</h6>
+                                <p class="small text-muted mb-2">
+                                    Edge-preserving Bilateral filtering reduces background speckle noise, followed by Contrast Limited Adaptive Histogram Equalization (CLAHE) on the LAB Lightness channel.
+                                </p>
+                                <div class="metric-pill">
+                                    <span class="key">Filter</span>
+                                    <span class="val">Bilateral (d=7, &sigma;=50)</span>
+                                </div>
+                                <div class="metric-pill">
+                                    <span class="key">CLAHE Grid</span>
+                                    <span class="val">8 &times; 8 tiles, clip=2.2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Segmented -->
+                    <div class="tab-pane fade" id="tab-seg">
+                        <div class="row align-items-center">
+                            <div class="col-md-7 text-center">
+                                <div class="img-preview-card">
+                                    <img src="" id="imgPreviewSeg" alt="Segmented Foreground">
+                                    <div class="caption">Segmented Instrument Region (Foreground Mask)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <h6 class="fw-bold mb-2">Module 2: Instrument Segmentation</h6>
+                                <p class="small text-muted mb-2">
+                                    Classical multi-level Otsu thresholding coupled with morphological closing/opening extracts the instrument silhouette without external background clutter.
+                                </p>
+                                <div class="metric-pill">
+                                    <span class="key">Coverage %</span>
+                                    <span class="val" id="metricCoverage">-- %</span>
+                                </div>
+                                <div class="metric-pill">
+                                    <span class="key">Contour Area</span>
+                                    <span class="val" id="metricContourArea">-- px&sup2;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overlay -->
+                    <div class="tab-pane fade" id="tab-overlay">
+                        <div class="row align-items-center">
+                            <div class="col-md-7 text-center">
+                                <div class="img-preview-card">
+                                    <img src="" id="imgPreviewOverlay" alt="Contour Overlay">
+                                    <div class="caption">Green: Contour | Blue: Bounding Box | Yellow: Convex Hull</div>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <h6 class="fw-bold mb-2">Morphometric Boundaries</h6>
+                                <p class="small text-muted mb-2">
+                                    Identifies external perimeter boundaries, bounding rectangle coordinates, and minimum convex hull enclosure.
+                                </p>
+                                <div class="metric-pill">
+                                    <span class="key">Bounding Box</span>
+                                    <span class="val" id="metricBoundingBox">[0, 0, 0, 0]</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Edges & HOG -->
+                    <div class="tab-pane fade" id="tab-edge">
+                        <div class="row g-2 text-center">
+                            <div class="col-6">
+                                <div class="img-preview-card">
+                                    <img src="" id="imgPreviewEdges" alt="Canny Edges">
+                                    <div class="caption">Canny Edge Map</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="img-preview-card">
+                                    <img src="" id="imgPreviewHog" alt="HOG Orientations">
+                                    <div class="caption">HOG Gradient Cells</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module 3 Visual Feature Extraction Metrics Panel -->
+        <div class="card-custom" id="visualFeaturesCard">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-shapes text-primary"></i> Module 3: Extracted Visual Features</h5>
+                <span class="badge bg-info text-dark">Real-time Computed</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <!-- Shape Features -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold small text-muted mb-2">GEOMETRIC SHAPE DESCRIPTORS</h6>
+                        <div class="metric-pill">
+                            <span class="key">Circularity (Compactness)</span>
+                            <span class="val" id="featCircularity">--</span>
+                        </div>
+                        <div class="metric-pill">
+                            <span class="key">Aspect Ratio (Width/Height)</span>
+                            <span class="val" id="featAspectRatio">--</span>
+                        </div>
+                        <div class="metric-pill">
+                            <span class="key">Solidity (Area/Hull Area)</span>
+                            <span class="val" id="featSolidity">--</span>
+                        </div>
+                        <div class="metric-pill">
+                            <span class="key">Extent (Area/BBox Area)</span>
+                            <span class="val" id="featExtent">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Texture GLCM Features -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold small text-muted mb-2">GLCM TEXTURE PROPERTIES</h6>
+                        <div class="metric-pill">
+                            <span class="key">Contrast (Local Variations)</span>
+                            <span class="val text-danger" id="featContrast">--</span>
+                        </div>
+                        <div class="metric-pill">
+                            <span class="key">Homogeneity (Closeness)</span>
+                            <span class="val text-success" id="featHomogeneity">--</span>
+                        </div>
+                        <div class="metric-pill">
+                            <span class="key">Energy (Uniformity)</span>
+                            <span class="val text-primary" id="featEnergy">--</span>
+                        </div>
+                        <div class="metric-pill">
+                            <span class="key">Entropy (Randomness)</span>
+                            <span class="val text-dark" id="featEntropy">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Structural & HOG Features -->
+                    <div class="col-12 pt-2 border-top">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="p-2 bg-light rounded border text-center">
+                                    <small class="text-muted d-block">Edge Density</small>
+                                    <strong class="font-monospace text-primary" id="featEdgeDensity">--</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-2 bg-light rounded border text-center">
+                                    <small class="text-muted d-block">Harris Keypoints</small>
+                                    <strong class="font-monospace text-secondary" id="featCorners">--</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="p-2 bg-light rounded border text-center">
+                                    <small class="text-muted d-block">HOG Gradient Energy</small>
+                                    <strong class="font-monospace text-info" id="featHogEnergy">--</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/recognition.js') }}"></script>
+{% endblock %}

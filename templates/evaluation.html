@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Model Evaluation | Musical Instrument Classification Framework{% endblock %}
+{% block page_title %}Model Evaluation & Empirical Performance{% endblock %}
+{% block page_subtitle %}Comprehensive Validation, Confusion Matrix Heatmap, and Per-Class Classification Report{% endblock %}
+
+{% block content %}
+<!-- Overall KPI Metrics Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="evalTestAcc">--%</h3>
+                <p>Test Accuracy (Top-1)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon violet">
+                <i class="fa-solid fa-list-ol"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="evalTop3Acc">--%</h3>
+                <p>Top-3 Accuracy</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="evalF1Macro">--%</h3>
+                <p>Macro F1-Score</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-vial-circle-check"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="evalTestSamples">150</h3>
+                <p>Evaluated Test Images</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation Summary Card -->
+<div class="card-custom mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-award text-primary"></i> Benchmark Performance Summary</h5>
+        <button class="btn btn-sm btn-outline-primary" id="btnReEvaluate"><i class="fa-solid fa-arrows-rotate me-1"></i>Re-Evaluate Test Set</button>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center border">
+                    <small class="text-muted d-block">Macro Precision</small>
+                    <strong class="fs-4 font-monospace text-dark" id="evalPrecMacro">--%</strong>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center border">
+                    <small class="text-muted d-block">Macro Recall</small>
+                    <strong class="fs-4 font-monospace text-dark" id="evalRecMacro">--%</strong>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center border">
+                    <small class="text-muted d-block">Weighted Precision</small>
+                    <strong class="fs-4 font-monospace text-primary" id="evalPrecWeighted">--%</strong>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3 bg-light rounded text-center border">
+                    <small class="text-muted d-block">Weighted F1-Score</small>
+                    <strong class="fs-4 font-monospace text-success" id="evalF1Weighted">--%</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Curves Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-chart-line text-success"></i> Training &amp; Validation Accuracy Curve</h5>
+            </div>
+            <div class="card-body">
+                <div style="height: 320px;">
+                    <canvas id="evalAccChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-chart-area text-danger"></i> Training &amp; Validation Loss Curve</h5>
+            </div>
+            <div class="card-body">
+                <div style="height: 320px;">
+                    <canvas id="evalLossChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Class F1 Performance Bar Chart -->
+<div class="card-custom mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-chart-simple text-primary"></i> Per-Class F1-Score Across 30 Musical Instruments</h5>
+    </div>
+    <div class="card-body">
+        <div style="height: 340px;">
+            <canvas id="perClassF1Chart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Confusion Matrix Heatmap -->
+<div class="card-custom mb-4">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-table-cells text-primary"></i> 30 &times; 30 Instrument Confusion Matrix</h5>
+        <small class="text-muted">Rows = Actual Class | Columns = Predicted Class</small>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+            <table class="table table-bordered table-sm matrix-table" id="confusionMatrixTable">
+                <thead id="cmThead"></thead>
+                <tbody id="cmTbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Class Classification Report Table -->
+<div class="card-custom">
+    <div class="card-header-custom">
+        <h5><i class="fa-solid fa-file-lines text-primary"></i> Detailed Classification Report (Per-Class)</h5>
+        <input type="text" id="evalSearchClass" class="form-control form-control-sm w-auto" placeholder="Filter class...">
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="reportTable">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Class Index</th>
+                        <th>Musical Instrument</th>
+                        <th class="text-center">Precision</th>
+                        <th class="text-center">Recall</th>
+                        <th class="text-center">F1-Score</th>
+                        <th class="text-center">Support (Test Samples)</th>
+                        <th class="pe-4 text-center">Score Bar</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                    <tr><td colspan="7" class="text-center py-4">Loading evaluation report...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>
+{% endblock %}

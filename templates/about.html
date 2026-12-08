@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}About Project | Musical Instrument Classification Framework{% endblock %}
+{% block page_title %}About Project &amp; Framework Architecture{% endblock %}
+{% block page_subtitle %}Comprehensive System Specifications, Theoretical Methodology &amp; Mathematical Formulations{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <!-- Abstract & Objectives Card -->
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-graduation-cap text-primary"></i> Project Overview &amp; Abstract</h5>
+                <span class="badge bg-purple">Academic Final Year Project</span>
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold text-dark mb-3">An Intelligent Computer Vision Framework for Automated Musical Instrument Classification Using Deep Learning and Visual Feature Analysis</h5>
+                <p class="text-secondary leading-relaxed">
+                    Automated musical instrument recognition from standard 2D photographs poses intricate computer vision challenges due to heavy intra-class variability, arbitrary acoustic body orientations, complex metallic or wooden reflections, and background clutter. This project presents a unified computer vision and deep learning framework engineered for accurate multi-class instrument classification across 30 distinct instrumental categories.
+                </p>
+                <p class="text-secondary leading-relaxed mb-4">
+                    The framework combines classical digital image processing (Bilateral edge-preserving denoising and LAB Contrast Limited Adaptive Histogram Equalization), morphological contour segmentation with convex hull boundary estimation, multi-domain feature extraction (geometric compactness, Gray-Level Co-occurrence Matrix texture, Canny edge gradients, and Histogram of Oriented Gradients), alongside deep convolutional transfer learning via MobileNetV2.
+                </p>
+
+                <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-bullseye text-danger me-2"></i>Primary Project Objectives</h6>
+                <ul class="text-secondary small mb-0 d-flex flex-column gap-2">
+                    <li><strong>Autonomous Dataset Discovery:</strong> Automatically detect and ingest categorized image directories without manual class enumeration, supporting both split and flat directory layouts.</li>
+                    <li><strong>Adaptive Visual Enhancement:</strong> Enhance contrast and eliminate camera sensor noise while strictly preserving sharp instrument boundaries and structural details (frets, soundholes, keys).</li>
+                    <li><strong>Empirical Region Segmentation:</strong> Isolate the primary musical instrument body from ambient background clutter using multi-threshold Otsu analysis and morphological closure.</li>
+                    <li><strong>Transparent Feature Extraction:</strong> Extract explainable morphometric (circularity, solidity, aspect ratio) and texture (GLCM energy, contrast, homogeneity) descriptors alongside deep representations.</li>
+                    <li><strong>Transfer Learning Classification:</strong> Fine-tune an ImageNet-pretrained MobileNetV2 architecture with custom dropout regularization and dynamic classification projection.</li>
+                    <li><strong>Transparent Performance Auditing:</strong> Provide live telemetry during training and rigorous testing evaluation with confusion matrices and classification reports.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- The 5 Project Modules -->
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-cubes-stacked text-primary"></i> Detailed Project Modules</h5>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="p-3 border rounded-3 bg-light">
+                    <h6 class="fw-bold text-primary mb-1">Module 1: Dataset Collection &amp; Class Preparation</h6>
+                    <p class="small text-secondary mb-0">
+                        Detects folder architectures, dynamically discovers all 30 instrument classes, conducts data verification to eliminate corrupted byte streams, and partitions images into independent training, validation, and testing subsets ensuring zero data leakage.
+                    </p>
+                </div>
+
+                <div class="p-3 border rounded-3 bg-light">
+                    <h6 class="fw-bold text-secondary mb-1">Module 2: Image Enhancement &amp; Instrument Region Segmentation</h6>
+                    <p class="small text-secondary mb-0">
+                        Applies bilateral smoothing filtering followed by Contrast Limited Adaptive Histogram Equalization (CLAHE) in the CIE LAB color space. Implements Otsu thresholding, contour extraction, bounding box coordinates, and convex hull envelope calculation to segment the instrument body.
+                    </p>
+                </div>
+
+                <div class="p-3 border rounded-3 bg-light">
+                    <h6 class="fw-bold text-info mb-1">Module 3: Shape, Texture and Structural Feature Extraction</h6>
+                    <p class="small text-secondary mb-0">
+                        Computes geometric shape invariants (compactness, aspect ratio, solidity), Gray-Level Co-occurrence Matrix (GLCM) texture moments (contrast, dissimilarity, energy, entropy), Canny edge density maps, Harris corner keypoints, and Histogram of Oriented Gradients (HOG) orientation vectors.
+                    </p>
+                </div>
+
+                <div class="p-3 border rounded-3 bg-light">
+                    <h6 class="fw-bold text-success mb-1">Module 4: Deep Learning-Based Classification</h6>
+                    <p class="small text-secondary mb-0">
+                        Implements PyTorch MobileNetV2 with inverted residual bottlenecks and depthwise separable convolutions. Features an asynchronous background training worker with live epoch telemetry, early stopping, learning rate plateau scheduling, and model checkpointing.
+                    </p>
+                </div>
+
+                <div class="p-3 border rounded-3 bg-light">
+                    <h6 class="fw-bold text-dark mb-1">Module 5: Recognition Application &amp; Empirical Evaluation</h6>
+                    <p class="small text-secondary mb-0">
+                        Provides a responsive web interface for drag-and-drop inference, real-time feature visualizer, top-k softmax probability rankings, out-of-distribution uncertainty detection, and comprehensive testing audits featuring a 30&times;30 confusion matrix and classification metrics.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Algorithms, Mathematics & Tech Stack -->
+    <div class="col-lg-4">
+        <!-- Algorithms Used -->
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-calculator text-primary"></i> Algorithms &amp; Mathematics</h5>
+            </div>
+            <div class="card-body small">
+                <div class="mb-3">
+                    <strong class="text-dark d-block mb-1">1. LAB-Space CLAHE</strong>
+                    <p class="text-muted mb-0">
+                        Limits local contrast amplification by clipping histogram bins at clip limit 2.2 across an 8&times;8 tile grid, equalizing lightness without shifting chrominance channels.
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-dark d-block mb-1">2. Otsu Binarization</strong>
+                    <p class="text-muted mb-0">
+                        Maximizes inter-class pixel variance &sigma;<sub>B</sub><sup>2</sup> to select the optimal threshold separating the foreground instrument body from backdrop luminance.
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-dark d-block mb-1">3. GLCM Texture Statistics</strong>
+                    <p class="text-muted mb-0">
+                        Calculates second-order joint conditional probability distributions P(i,j) across multiple spatial offsets to quantify Contrast, Energy, and Entropy.
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-dark d-block mb-1">4. Histogram of Oriented Gradients (HOG)</strong>
+                    <p class="text-muted mb-0">
+                        Constructs 9-bin orientation histograms across 8&times;8 spatial cells normalized across 16&times;16 blocks to capture fundamental instrument contours.
+                    </p>
+                </div>
+                <div>
+                    <strong class="text-dark d-block mb-1">5. MobileNetV2 Transfer Learning</strong>
+                    <p class="text-muted mb-0">
+                        Leverages depthwise separable convolutions and linear bottlenecks with Cross-Entropy Loss and AdamW weight decay regularization.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <h5><i class="fa-solid fa-code text-primary"></i> Technology Stack</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column gap-2 small">
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Core Language</span>
+                        <strong class="font-monospace">Python 3.14</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Deep Learning</span>
+                        <strong class="font-monospace">PyTorch 2.11 + Torchvision</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Computer Vision</span>
+                        <strong class="font-monospace">OpenCV 4.13 + NumPy + PIL</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Evaluation &amp; ML</span>
+                        <strong class="font-monospace">Scikit-Learn + SciPy + Pandas</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Backend Server</span>
+                        <strong class="font-monospace">Flask 3.1 REST API</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1 border-bottom">
+                        <span class="text-muted">Frontend UI</span>
+                        <strong class="font-monospace">HTML5 + CSS3 + Bootstrap 5</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-1">
+                        <span class="text-muted">Charting Engine</span>
+                        <strong class="font-monospace">Chart.js 4.4</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
